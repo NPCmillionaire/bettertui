@@ -1,5 +1,7 @@
 # bettertui
 
+![bettertui workflow](docs/bettertui-demo.gif)
+
 A friendlier terminal UI for [bettercap](https://www.bettercap.org/). It doesn't
 replace the engine — it drives the real bettercap over its REST API and gives you
 live panels and one-key actions instead of a wall of typed module commands.
@@ -52,7 +54,30 @@ bettertui -u admin -p s3cret
 ```
 
 Options: `--host`, `--port` (default 8081), `-u/--user`, `-p/--password`,
-`--https`, `--poll` (refresh seconds).
+`--https`, `--poll` (refresh seconds), `--stream` (live events over WebSocket;
+see below).
+
+### Live event streaming (optional)
+
+By default the event log is refreshed by polling `/api/events`. Pass `--stream`
+to instead consume bettercap's WebSocket event stream for instant updates. It
+needs the `websockets` package (`pip install -e '.[stream]'`); if it isn't
+installed, or the stream drops, bettertui logs a note and falls back to polling.
+
+### Web GUI
+
+Prefer a browser? `bettertui-web` serves the same dashboard — hosts, modules,
+a colour-coded event log, per-host detail with actions, the recipe catalog, and
+a command bar — and proxies to bettercap so the browser never holds the
+credentials and you don't fight CORS.
+
+```bash
+bettertui-web -u admin -p s3cret      # bettercap on localhost:8081
+# then open http://127.0.0.1:8088
+```
+
+It binds to `127.0.0.1` by default (`--bind`, `--web-port` to change). Anyone
+who can reach it can drive bettercap, so only expose it on a trusted interface.
 
 ## Keys
 
@@ -62,21 +87,65 @@ Options: `--host`, `--port` (default 8081), `-u/--user`, `-p/--password`,
 | `a` | ARP-spoof the selected host |
 | `k` | Stop ARP spoofing |
 | `n` | Toggle sniffer (`net.sniff`) |
+| `Enter` | Open the selected host's detail view (info, ports, per-host actions) |
+| `w` | Open the recipe/wizard catalog |
 | `r` | Refresh now |
 | `c` | Clear the event log |
 | `/` | Jump to the command bar |
 | `q` | Quit |
 
-Select a host with ↑/↓ in the Hosts panel before using `a`.
+Select a host with ↑/↓ in the Hosts panel before using `a` or a host-scoped recipe.
+
+### Recipe catalog (`w`)
+
+Press `w` for a catalog of guided workflows — the fuller set behind the
+single-key actions. Pick one and the wizard prompts for whatever it needs
+(prefilling the selected host), shows the exact bettercap commands it will run,
+and only fires them when you confirm. Recipes are tagged **safe** (observe only)
+or **intrusive** (touches other hosts). Current catalog:
+
+- **LAN recon** — `net.recon` + `net.probe` to discover hosts
+- **Port scan a host** — SYN-scan the selected host's common ports
+- **MITM a host** — ARP-spoof the selected host and start the sniffer
+- **Sniff credentials** — sniffer with bettercap's credential parsers on
+- **DNS-spoof a host** — answer a host's lookups with an address you choose
+- **Cut a host off (ARP ban)** — ARP-ban the selected host off the network
+- **Sniff with a BPF filter** — sniffer limited to a libpcap/BPF expression
+- **Capture WPA handshake** — Wi-Fi recon + deauth to force a re-handshake
+- **Wi-Fi recon / Stop Wi-Fi recon** — passive AP/client discovery
+- **Stop all active attacks** — turn off arp.spoof, arp.ban, dns.spoof, sniffer
+
+The catalog lives in `bettertui/recipes.py` as plain data; adding a `Recipe`
+there makes it appear in the wizard.
 
 ## Scope / responsible use
 
 ARP spoofing and sniffing are intrusive. Only run them against networks you own
 or are explicitly authorised to test.
 
+## Tests
+
+```bash
+pip install -e '.[dev]'
+pytest                 # unit + Textual-pilot + web-server tests
+python smoke_test.py   # headless end-to-end against a fake bettercap
+```
+
+## Recording the demo GIF
+
+The GIF at the top is generated — no screen recorder, no real bettercap. The
+script spins up an in-process fake bettercap that reacts to commands, drives the
+TUI through a scripted workflow with Textual's pilot, and rasterises Textual's
+own SVG snapshots into a GIF.
+
+```bash
+pip install cairosvg Pillow        # rasteriser (needs system libcairo)
+python scripts/record_demo.py      # -> docs/bettertui-demo.gif
+```
+
 ## Status
 
-MVP. Working: live hosts/modules/events, scan + ARP + sniff recipes, raw command
-bar. Next up: a recipe/wizard catalog (guided "capture a handshake", "MITM a
-host"), per-host detail view, and optional WebSocket event streaming instead of
-polling.
+Working: live hosts/modules/events, scan + ARP + sniff + ban recipes, raw
+command bar, the recipe/wizard catalog (`w`), a per-host detail view (`Enter`),
+optional WebSocket event streaming (`--stream`), and a browser dashboard
+(`bettertui-web`). All covered by the pytest suite.

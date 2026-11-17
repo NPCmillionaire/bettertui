@@ -35,3 +35,76 @@ Screen {
 #cmd {
     dock: bottom;
 }
+
+/* ---- wizard modals ---- */
+RecipeCatalog, RecipeForm, HostDetail {
+    align: center middle;
+}
+
+#detail-box {
+    width: 72;
+    max-width: 90%;
+    height: auto;
+    max-height: 90%;
+    padding: 1 2;
+    background: $surface;
+    border: thick $primary;
+}
+
+.detail-row {
+    padding-left: 1;
+}
+
+#detail-buttons {
+    height: auto;
+    padding-top: 1;
+}
+
+#detail-buttons Button {
+    margin-right: 2;
+}
+
+#wizard-box {
+    width: 70;
+    max-width: 90%;
+    height: auto;
+    max-height: 90%;
+    padding: 1 2;
+    background: $surface;
+    border: thick $primary;
+}
+
+.wizard-title {
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+.wizard-desc {
+    color: $text-muted;
+    padding-bottom: 1;
+}
+
+.wizard-field-label {
+    text-style: bold;
+    padding-top: 1;
+}
+
+#recipe-list {
+    height: auto;
+    max-height: 16;
+}
+
+#wizard-preview {
+    padding: 1;
+    margin-top: 1;
+    background: $panel;
+}
+
+#wizard-buttons {
+    height: auto;
+    padding-top: 1;
+}
+
+#wizard-buttons Button {
+    margin-right: 2;
+}
