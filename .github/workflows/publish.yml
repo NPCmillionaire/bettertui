@@ -1,0 +1,73 @@
+name: publish
+
+# Tag push vX.Y.Z  -> build, test, publish to PyPI
+# Manual run       -> build, test, publish to TestPyPI (dry run)
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv venv && uv pip install -e '.[dev]'
+      - run: .venv/bin/pytest -q
+      - run: uv build
+      - name: Tag must match package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: ls dist/ | grep -q "bettercap_tui-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+      - name: Wheel must carry the Textual stylesheet
+        run: unzip -l dist/*.whl | grep -q 'bettertui/styles.tcss'
+      - run: uvx twine check --strict dist/*
+      - name: Smoke-test the wheel in a clean env
+        run: |
+          uv venv /tmp/smoke
+          uv pip install --python /tmp/smoke dist/*.whl
+          /tmp/smoke/bin/bettertui --help
+          /tmp/smoke/bin/bettertui-web --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  testpypi:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/bettercap-tui
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/bettercap-tui
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
