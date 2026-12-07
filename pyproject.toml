@@ -1,9 +1,31 @@
 [project]
-name = "bettertui"
-version = "0.1.0"
+# "bettertui" is taken on PyPI by an unrelated project; the import package and
+# the commands stay bettertui / bettertui-web.
+name = "bettercap-tui"
+dynamic = ["version"]
 description = "A friendlier TUI front-end for bettercap, driving it over its REST API."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "cam" }]
 requires-python = ">=3.10"
+keywords = ["bettercap", "tui", "textual", "network", "security"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Information Technology",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: System :: Networking :: Monitoring",
+]
 dependencies = [
     "textual>=0.80",
     "httpx>=0.27",
@@ -12,6 +34,10 @@ dependencies = [
 [project.optional-dependencies]
 stream = ["websockets>=12"]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "websockets>=12"]
+
+[project.urls]
+Repository = "https://github.com/NPCmillionaire/bettertui"
+Issues = "https://github.com/NPCmillionaire/bettertui/issues"
 
 [project.scripts]
 bettertui = "bettertui.app:main"
@@ -23,8 +49,14 @@ asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]  # 1.27+ for PEP 639 license metadata
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "bettertui/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["bettertui"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["docs/*.gif", "scripts/record_demo.py"]

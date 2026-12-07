@@ -1,6 +1,6 @@
 # bettertui
 
-![bettertui workflow](docs/bettertui-demo.gif)
+![bettertui workflow](https://raw.githubusercontent.com/NPCmillionaire/bettertui/main/docs/bettertui-demo.gif)
 
 A friendlier terminal UI for [bettercap](https://www.bettercap.org/). It doesn't
 replace the engine — it drives the real bettercap over its REST API and gives you
@@ -44,7 +44,8 @@ can evolve on its own. Same pattern as `wifite` over `aircrack-ng`.
 ```bash
 # 1. bettercap must be installed (https://www.bettercap.org/installation/)
 # 2. install bettertui
-pip install -e .          # or: pip install -r requirements.txt
+pipx install bettercap-tui            # or: uv tool install bettercap-tui
+                                      # add [stream] for WebSocket events: 'bettercap-tui[stream]'
 
 # 3. start bettercap with REST on (root, picks your interface)
 sudo ./scripts/start-bettercap.sh wlan0 admin s3cret
@@ -61,7 +62,7 @@ see below).
 
 By default the event log is refreshed by polling `/api/events`. Pass `--stream`
 to instead consume bettercap's WebSocket event stream for instant updates. It
-needs the `websockets` package (`pip install -e '.[stream]'`); if it isn't
+needs the `websockets` package (`pipx install 'bettercap-tui[stream]'`, or `pip install -e '.[stream]'` from a checkout); if it isn't
 installed, or the stream drops, bettertui logs a note and falls back to polling.
 
 ### Web GUI
